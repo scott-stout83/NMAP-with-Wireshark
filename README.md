@@ -24,7 +24,49 @@ If the port is closed, the target responds immediately with a RST packet, and Nm
 <br>
 <br>
 <br>
-3. Use "nmap -sS 10.0.2.3" so that the tcp handshake is not completed and the target device does not log a completed handshake.<br><br>
+3. Now that we see the open ports lets see what is on them<br><br>
+   <img width="216" height="66" alt="image" src="https://github.com/user-attachments/assets/59fe438b-4c10-4fee-99cf-5abd3a932204" />
+<br>
+When using nc 10.0.2.3 21, Netcat attempts to initiate a TCP connection to the destination IP address 10.0.2.3 on port 21.
+If the connection is successful, you will likely see a service banner from the File Transfer Protocol (FTP) server listening on that port.
+<br><br>
+Here's a breakdown of what you can see and do after connecting:
+<br><br>
+What to expect:<br>
+Service banner: The most immediate output is the FTP server's service banner. This is a text message sent by the server to the client that often includes the service name, version, and other details.<br>
+Waiting for input: The connection will remain open, and your cursor will wait for you to input commands. Since port 21 is for control commands, you can type FTP commands directly into the terminal to interact with the server. <br><br>
+What you can do:<br>
+Attempt anonymous login: FTP servers are often configured to allow anonymous access. You can test this by typing the following commands:<br>
+USER anonymous<br>
+PASS (or your email address)<br><br>
+You can issue other FTP commands to interact with the server:<br>
+HELP: Displays a list of available commands.<br>
+CWD [directory]: Changes the current working directory.<br>
+LIST: Lists the files in the current directory. <br><br>
+Potential security findings<br>
+Version disclosure: The server's banner may reveal the exact version of the FTP software it's running. This can be useful to an attacker looking up known vulnerabilities for that specific version.<br>
+Anonymous access: If anonymous login is successful, an attacker can access public files and potentially upload malicious ones.<br>
+Plaintext credentials: Standard FTP, which uses port 21, sends login credentials in plaintext. If you were to log in with a real username and password, an attacker sniffing the network traffic could easily capture your credentials.<br>
+Misconfigured directory permissions: Vulnerabilities can arise from improper permissions, allowing directory traversal to access sensitive files. <br><br><br>
+4. Of course this information can be obtained easier by using the version script -sV.<br><br>
+<img width="731" height="684" alt="image" src="https://github.com/user-attachments/assets/219200c1-7ef0-4f57-ab29-d59fcd75ca86" /><br>
+This option tells Nmap to perform a "Service and Version detection" scan. After identifying open ports, Nmap sends probes to these ports and analyzes the responses. It then compares the responses to a database of thousands of known service signatures to determine the exact application name, version number, and sometimes the device type or operating system.
+This version information is valuable for cybersecurity professionals and network administrators, as outdated software versions can indicate potential security vulnerabilities.<br><br><br>
+5. Taking the version script a step further we can use the -A script "nmap -A 10.0.2.3" to gain even more information.<br><br>
+<img width="741" height="734" alt="image" src="https://github.com/user-attachments/assets/b90369f6-13d5-484e-825e-97d61ea74306" /> <br>
+The -A command initiates an aggressive scan, which performs a comprehensive and potentially noisy scan against a target. This command is a powerful combination of several options designed for extensive network reconnaissance. It is valuable for system administrators and security professionals who need a detailed network assessment. 
+<br><br>
+The -A option is an alias for the following core Nmap functions, all of which are enabled simultaneously: <br><br>
+Operating System (OS) detection (-O): Attempts to determine the operating system and hardware characteristics of the target host by analyzing its network traffic patterns.<br>
+Version detection (-sV): Scans open ports to identify the specific software, application name, and version number of the services running on the host.<br>
+Script scanning (-sC): Runs Nmap's default set of scripts (from the Nmap Scripting Engine, or NSE) against the discovered open ports. These scripts can check for vulnerabilities, perform advanced service detection, and discover other valuable information.<br>
+Traceroute (--traceroute): Maps the network path (hops) from your machine to the target host.<br><br>
+The output of an aggressive scan is extensive and highly detailed, providing a comprehensive "fingerprint" of the target. A typical output will include:<br><br>
+A list of open ports, along with the service name and version for each.<br>
+The estimated operating system of the target.  (As seen highlighted in the figure above)<br>
+Results from the default Nmap scripts, which can reveal valuable configuration details or vulnerabilities.<br>
+The traceroute path to the target.<br><br><br>
+3. To try and stay anonymous use "nmap -sS 10.0.2.3" so that the tcp handshake is not completed and the target device does not log a completed handshake.<br><br>
 <img width="1598" height="773" alt="image" src="https://github.com/user-attachments/assets/3f5d5d57-0fa4-456d-8af8-81adf66f4ed4" />
 <br>
 The nmap -sS command performs a SYN scan, also known as a "stealth scan" or "half-open scan". It is a very effective and popular port scanning technique because it allows Nmap to discover open ports without completing the full TCP three-way handshake, which helps it evade detection by many basic firewalls and network logging tools.
